@@ -1,0 +1,12 @@
+# Runtime dependencies for the Lambda package only.
+#
+# Deliberately excludes boto3/botocore: the Lambda runtime already provides
+# them, and bundling them adds ~10 MB to the zip for nothing. requirements.txt
+# keeps boto3 because bedrock-first-request.py needs it locally.
+
+anthropic==1.6.0
+requests>=2.32.0
+beautifulsoup4>=4.12.0
+dnspython>=2.6.0
+cryptography>=42.0.0
+python-dotenv>=1.0.0
