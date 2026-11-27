@@ -1,0 +1,14 @@
+# Requires Python 3.10+ (3.13 in use locally).
+
+# Pinned exactly: @beta_tool and tool_runner are beta APIs, so an incidental
+# upgrade mid-semester could change their shape under the agent.
+anthropic==1.6.0
+
+python-dotenv>=1.0.0
+requests>=2.32.0
+beautifulsoup4>=4.12.0
+dnspython>=2.6.0
+cryptography>=42.0.0
+
+# Used by bedrock-first-request.py (the Bedrock path), not by the agent.
+boto3>=1.35.0
