@@ -1,0 +1,197 @@
+openapi: 3.0.3
+
+info:
+  title: Coen424 Triage v2 Agent
+  version: 1.0.0
+  description: |
+    ## Run the tool and read the full report
+
+    **[Open the interactive triage webpage](https://coen424-triage.pages.dev/)**
+
+    Enter a suspicious domain and the legitimate brand domain, then click
+    **Analyze domain**. The webpage displays the complete report with formatted
+    tables, evidence, and the investigation trail. You can download Markdown
+    or use **Print / PDF** to save a copy.
+
+    ## Test the REST API here
+
+    Expand **POST /triage**, click **Try it out**, enter the two domains, and
+    click **Execute**. Requests go to the deployed AWS API below.
+
+    Swagger displays the JSON response. The `report_markdown` field contains
+    the full report. To format a response you already generated, save the
+    response body as a `.json` file, open the webpage, and choose
+    **Open an existing report**. This does not run another analysis.
+
+    Each Execute or Analyze action starts a new investigation. Some runs take
+    over a minute. If the API times out, the analysis may still finish and
+    save in AWS; avoid immediately starting a duplicate run.
+
+externalDocs:
+  description: Open the interactive report webpage
+  url: https://coen424-triage.pages.dev/
+
+servers:
+  - url: https://p8mtldhz88.execute-api.us-east-1.amazonaws.com/prod
+    description: Live AWS API
+
+security: []
+
+tags:
+  - name: Domain Analysis
+    description: Investigate suspected brand impersonation and return the evidence.
+
+paths:
+  /triage:
+    post:
+      tags:
+        - Domain Analysis
+      summary: Analyze a suspicious domain
+      operationId: triageDomain
+      description: |
+        Compare a suspicious domain against a legitimate brand domain.
+        The analysis runs synchronously and saves its result in DynamoDB.
+
+        For a formatted report, use the
+        [interactive webpage](https://coen424-triage.pages.dev/).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriageRequest'
+            example:
+              domain: paypa1-secure.com
+              brand: paypal.com
+      responses:
+        '200':
+          description: |
+            Analysis completed and stored. Check `error` for any analysis
+            issues and `report_markdown` for the complete report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriageResult'
+        '400':
+          description: Domain or brand is missing, empty, or not a string.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "both 'domain' and 'brand' must be non-empty strings"
+        '500':
+          description: |
+            Analysis or storage failed. If analysis completed but storage
+            failed, the response includes the available `report_markdown`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: |
+            API Gateway timed out waiting for the analysis. The Lambda may
+            still finish and save its result. Avoid an immediate duplicate run.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+components:
+  schemas:
+    TriageRequest:
+      type: object
+      required:
+        - domain
+        - brand
+      properties:
+        domain:
+          type: string
+          minLength: 1
+          description: Suspicious domain to investigate.
+          example: paypa1-secure.com
+        brand:
+          type: string
+          minLength: 1
+          description: Legitimate brand domain to compare against.
+          example: paypal.com
+
+    TriageResult:
+      type: object
+      properties:
+        run_id:
+          type: string
+          description: Identifier of the saved analysis.
+        domain:
+          type: string
+        brand:
+          type: string
+        version:
+          type: string
+          example: v2
+        risk_tier:
+          type: string
+          nullable: true
+          description: Risk classification (critical, high, medium, low, or benign).
+        confidence:
+          type: string
+          nullable: true
+          description: Confidence in the assessment (high, medium, or low).
+        recommended_action:
+          type: string
+          nullable: true
+          description: Recommended response (takedown_request, escalate_to_analyst, monitor, or no_action).
+        summary:
+          type: string
+          nullable: true
+        evidence:
+          type: array
+          nullable: true
+          items:
+            type: string
+        tools_called:
+          type: array
+          items:
+            type: string
+        duration_ms:
+          type: integer
+          nullable: true
+          description: Analysis duration in milliseconds.
+        input_tokens:
+          type: integer
+          nullable: true
+        output_tokens:
+          type: integer
+          nullable: true
+        error:
+          type: string
+          nullable: true
+          description: Analysis issue, if present; review alongside the report.
+        report_markdown:
+          type: string
+          nullable: true
+          description: |
+            Complete Markdown report. To render an existing result without
+            another analysis, save the JSON response and import it at
+            https://coen424-triage.pages.dev/ using Open an existing report.
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        domain:
+          type: string
+        brand:
+          type: string
+        verdict:
+          type: object
+          nullable: true
+          additionalProperties: true
+        report_markdown:
+          type: string
+          nullable: true
+          description: Available report if analysis succeeded but storage failed.
