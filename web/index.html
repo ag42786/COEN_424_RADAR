@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Investigate domain impersonation and read the complete triage report.">
+  <title>Coen424 Triage v2 Agent</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/marked.js" defer></script>
+  <script src="vendor/purify.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="./"><span class="brand-icon" aria-hidden="true">T</span> COEN424 <span class="wordmark-detail">/ CLOUD LAB</span></a>
+    <span class="version">TRIAGE AGENT <strong>V2</strong></span>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="dot"></span> DOMAIN IMPERSONATION ANALYSIS</p>
+      <h1 id="page-title">A closer look at<br>the domain.</h1>
+      <p class="lede">Compare a suspicious domain with the brand it may be impersonating. Get a complete assessment, with the evidence behind it.</p>
+    </section>
+
+    <div class="workspace">
+      <aside class="input-panel">
+        <div class="panel-heading"><span class="step">01</span><h2>Start an investigation</h2></div>
+        <form id="analysis-form">
+          <label for="domain">Suspicious domain</label>
+          <input id="domain" name="domain" type="text" required maxlength="2048" placeholder="paypa1-secure.com" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="domain-hint">
+          <p class="field-hint" id="domain-hint">The domain you want to investigate.</p>
+          <label for="brand">Legitimate brand domain</label>
+          <input id="brand" name="brand" type="text" required maxlength="2048" placeholder="paypal.com" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="brand-hint">
+          <p class="field-hint" id="brand-hint">The brand's official website.</p>
+          <button id="analyze" type="submit" class="primary">Analyze domain <span aria-hidden="true">↗</span></button>
+          <p class="form-note">An investigation can take a minute or more. Keep this tab open while it runs.</p>
+        </form>
+        <div class="sample-row"><span>Need an example?</span><button type="button" id="use-example" class="text-button">Fill sample domains</button></div>
+        <details class="import-panel">
+          <summary>Open an existing report</summary>
+          <p>Choose a Markdown report or a JSON response downloaded from SwaggerHub. This does not run a new analysis.</p>
+          <input id="import-file" type="file" accept=".md,.markdown,.json,text/markdown,application/json" aria-label="Choose a Markdown or JSON report">
+        </details>
+      </aside>
+
+      <section class="output-panel" aria-labelledby="report-heading">
+        <div class="panel-heading output-heading"><div><span class="step">02</span><h2 id="report-heading">Investigation report</h2></div><span id="report-state" class="state">READY</span></div>
+        <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <div id="empty-state" class="empty-state">
+          <div class="document-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h3>The evidence starts here.</h3>
+          <p>Run an analysis to see the risk assessment,<br>supporting evidence, and investigation trail.</p>
+          <div class="report-features"><span>Risk assessment</span><span>Evidence</span><span>Full report</span></div>
+        </div>
+        <div id="result" hidden>
+          <div class="report-toolbar">
+            <p id="report-meta"></p>
+            <div class="report-actions"><button id="download" type="button" class="secondary">Download .md</button><button id="print" type="button" class="secondary">Print / PDF</button><button id="clear" type="button" class="text-button">Clear</button></div>
+          </div>
+          <article id="report" class="markdown" aria-label="Formatted triage report" tabindex="-1"></article>
+        </div>
+      </section>
+    </div>
+    <footer><span>Coen424 Triage v2 Agent</span><span>Review the evidence before taking action.</span></footer>
+  </main>
+  <noscript>This page needs JavaScript to run analyses and format reports.</noscript>
+</body>
+</html>
