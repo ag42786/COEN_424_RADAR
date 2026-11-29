@@ -19,8 +19,14 @@ logger = logging.getLogger(__name__)
 
 
 def triage_domain(*args, **kwargs):
-    # Python caches the module after the first analysis in each warm instance.
-    from agent import triage_domain as run
+    version = os.environ.get("TRIAGE_VERSION", "v2").strip().lower()
+    if version == "v1":
+        from baseline import triage_domain as run
+    elif version == "v2":
+        # Python caches the module after the first analysis in each warm instance.
+        from agent import triage_domain as run
+    else:
+        raise ValueError("TRIAGE_VERSION must be either 'v1' or 'v2'")
     return run(*args, **kwargs)
 
 
