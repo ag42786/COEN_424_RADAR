@@ -33,7 +33,7 @@ python -m pip install `
 if (-not $?) { throw "pip install failed" }
 
 Write-Host "Copying source..."
-foreach ($file in @("lambda_function.py", "agent.py", "report.py", "storage.py", "secrets_loader.py")) {
+foreach ($file in @("lambda_function.py", "agent.py", "baseline.py", "report.py", "storage.py", "secrets_loader.py")) {
     Copy-Item (Join-Path $root $file) -Destination $build
 }
 Copy-Item (Join-Path $root "tools") -Destination $build -Recurse

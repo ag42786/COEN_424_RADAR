@@ -2,6 +2,7 @@
 
 import base64
 import json
+import os
 import unittest
 from unittest.mock import patch
 
@@ -74,6 +75,27 @@ class WebHandlerTests(unittest.TestCase):
         with patch.dict("os.environ", {"ALLOWED_ORIGIN": "https://demo.pages.dev"}):
             response = lambda_function.lambda_handler({"httpMethod": "OPTIONS"}, None)
             self.assertEqual(response["headers"]["Access-Control-Allow-Origin"], "https://demo.pages.dev")
+
+    def test_v1_is_selected_by_server_environment(self):
+        self.run_patch.stop()
+        with patch.dict(os.environ, {"TRIAGE_VERSION": "v1"}):
+            with patch("baseline.triage_domain", return_value={"version": "v1"}) as v1:
+                self.assertEqual(
+                    lambda_function.triage_domain("example.com", "brand.com", quiet=True),
+                    {"version": "v1"},
+                )
+        v1.assert_called_once_with("example.com", "brand.com", quiet=True)
+
+    def test_v2_remains_the_default(self):
+        self.run_patch.stop()
+        with patch.dict(os.environ) as environment:
+            environment.pop("TRIAGE_VERSION", None)
+            with patch("agent.triage_domain", return_value={"version": "v2"}) as v2:
+                self.assertEqual(
+                    lambda_function.triage_domain("example.com", "brand.com", quiet=True),
+                    {"version": "v2"},
+                )
+        v2.assert_called_once_with("example.com", "brand.com", quiet=True)
 
 
 if __name__ == "__main__":
