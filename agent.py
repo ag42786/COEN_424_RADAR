@@ -218,9 +218,10 @@ def triage_domain(candidate: str, brand: str, *, client=None, quiet: bool = Fals
         "verdict": verdict,
         "trail": trail,
         "raw_results": raw_results,
-        "markdown": report.render(
-            candidate, brand, verdict, trail, raw_results, error, MODEL
-        ),
+        "markdown": report.render(candidate, brand, verdict, trail, raw_results, error),
+        # Kept in the result (and so the stored record) rather than the report,
+        # for the per-model cost breakdown.
+        "model": MODEL,
         "assessed_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "duration_ms": int((time.monotonic() - started) * 1000),
         "input_tokens": input_tokens,

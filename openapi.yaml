@@ -129,9 +129,6 @@ components:
           type: string
         brand:
           type: string
-        version:
-          type: string
-          example: v2
         risk_tier:
           type: string
           nullable: true

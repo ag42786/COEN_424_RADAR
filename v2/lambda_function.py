@@ -106,10 +106,12 @@ def lambda_handler(event, context):
     return _response(
         200,
         {
-            "run_id": run_id,
+            # No "version" field, and the "#<version>" suffix is stripped from
+            # run_id: a client must not be able to tell which implementation
+            # (v1 or v2) served the request. Both stay in the DynamoDB record.
+            "run_id": storage.public_run_id(run_id),
             "domain": result["domain"],
             "brand": result["brand"],
-            "version": result["version"],
             "risk_tier": verdict.get("risk_tier"),
             "confidence": verdict.get("confidence"),
             "recommended_action": verdict.get("recommended_action"),

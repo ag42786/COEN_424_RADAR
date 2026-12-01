@@ -5,7 +5,9 @@ import json
 import unittest
 from unittest.mock import patch
 
-import lambda_function
+from _load import load_handler
+
+lambda_function = load_handler("v2")
 
 
 class WebHandlerTests(unittest.TestCase):

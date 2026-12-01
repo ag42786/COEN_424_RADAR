@@ -287,7 +287,7 @@ Two deployment paths, deliberately different:
 
 - **Local CLI** (`python agent.py <candidate> <brand>`) writes the markdown to
   `reports/` and does **not** touch DynamoDB.
-- **Lambda** (`lambda_function.py`, behind API Gateway) calls
+- **Lambda** (`v2/lambda_function.py`, behind API Gateway) calls
   `storage.save_run()` to write the full record — verdict fields promoted to
   top-level attributes, plus the rendered markdown, token counts, and
   duration — to the `coen424-triage-runs` DynamoDB table. It does not write

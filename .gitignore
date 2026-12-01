@@ -9,5 +9,6 @@ venv/
 # Lambda build artifacts
 build/
 lambda-deploy.zip
+lambda-v*.zip
 .test-deps/
 artifacts/
