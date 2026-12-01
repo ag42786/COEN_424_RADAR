@@ -151,8 +151,8 @@ API on camera. Record a backup video of the dashboard in case the live demo fail
 
 | Item | Why it matters | Status |
 | --- | --- | --- |
-| Real v1 deployed | Criterion 3b is meaningless against the placeholder | Jon, in progress |
-| Per-version metrics (CloudWatch EMF) | The client cannot tell versions apart by design, so request counts, failures and latency per version must be emitted by the handlers themselves. Also feeds the dashboard | Not built; small change in both handlers |
+| Real v1 deployed | Criterion 3b is meaningless against the placeholder | **Done:** Jon's `baseline.py`, deployed as `coen424-triage-v1-agent` |
+| Per-version metrics (CloudWatch EMF) | The client cannot tell versions apart by design, so request counts, failures and latency per version must be emitted by the handlers themselves. Also feeds the dashboard | **Done:** both handlers emit them; dashboard `coen424-canary` |
 | Cache VirusTotal / ipinfo lookups for the fixed test pool | VirusTotal's free tier is about 4 requests/min; 10 requests/min of load would hit it and distort both versions | Not built; decide before the load test |
 | Anthropic credit balance ≥ 1.5 × estimated test cost; note whether auto-reload is on | Credit is prepaid, so a low balance mid-test shows up as v2 errors and a false rollback | Alex to check before starting |
 | Confirm Anthropic token prices | Dollar figures (criterion 4, dashboard) are computed from assumed prices | Alex to confirm, then rerun `scripts/create_dashboard.py` with the real values |

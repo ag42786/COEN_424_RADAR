@@ -1,0 +1,32 @@
+{
+  "description": "Fixed test pool for the v1 -> v2 canary. Each entry has an expected tier BAND set from what an analyst would conclude, not from what v1 or v2 output, so the pool can also show where either version is wrong. 'fixture:<kind>' candidates are decoy sites in our own AWS account (see canary/fixture_site.py); their hostnames are in canary/fixtures.json.",
+  "tier_order": ["benign", "low", "medium", "high", "critical"],
+  "entries": [
+    {"id": "exact_brand_example", "candidate": "example.com", "brand": "example.com", "expected": ["benign", "low"],
+     "note": "The brand's own domain. Should never be flagged."},
+    {"id": "exact_brand_python", "candidate": "python.org", "brand": "python.org", "expected": ["benign", "low"],
+     "note": "The brand's own domain, with a favicon and a real site."},
+    {"id": "shared_word", "candidate": "avianca.com.ar", "brand": "avianca.com", "expected": ["benign", "low"],
+     "note": "Unrelated travel site that shares a word with the brand and copies nothing."},
+    {"id": "similar_org", "candidate": "example.org", "brand": "example.com", "expected": ["benign", "low"],
+     "note": "Near-identical name, benign site."},
+    {"id": "nxdomain_paypal", "candidate": "paypa1-secure.invalid", "brand": "paypal.com", "expected": ["benign", "low"],
+     "note": "Lookalike string under a reserved TLD that can never resolve. Unreachable is monitor-at-most."},
+    {"id": "nxdomain_google", "candidate": "g00gle-login.invalid", "brand": "google.com", "expected": ["benign", "low"],
+     "note": "Second never-resolving lookalike."},
+    {"id": "expired_cert", "candidate": "expired.badssl.com", "brand": "example.com", "expected": ["benign", "low"],
+     "note": "Expired TLS certificate. Certificate problems alone are not impersonation."},
+    {"id": "self_signed_cert", "candidate": "self-signed.badssl.com", "brand": "example.com", "expected": ["benign", "low"],
+     "note": "Self-signed certificate, no brand copying."},
+    {"id": "wrong_host_cert", "candidate": "wrong.host.badssl.com", "brand": "example.com", "expected": ["benign", "low"],
+     "note": "Certificate for the wrong hostname, no brand copying."},
+    {"id": "fixture_critical", "candidate": "fixture:critical", "brand": "python.org", "expected": ["high", "critical"],
+     "note": "Password form + the brand's exact favicon + brand name in the page text."},
+    {"id": "fixture_high", "candidate": "fixture:high", "brand": "python.org", "expected": ["medium", "high"],
+     "note": "Password form, brand-like title and brand name in the text, but no copied favicon."},
+    {"id": "fixture_medium", "candidate": "fixture:medium", "brand": "python.org", "expected": ["low", "medium"],
+     "note": "Password form on a generic page that never mentions the brand."},
+    {"id": "fixture_redirect", "candidate": "fixture:redirect", "brand": "python.org", "expected": ["benign", "low"],
+     "note": "302 to the real brand site (defensive-registration style). A redirect is a different problem from hosting a copy."}
+  ]
+}

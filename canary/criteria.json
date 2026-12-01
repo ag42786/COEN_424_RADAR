@@ -1,0 +1,15 @@
+{
+  "_comment": "Thresholds for the canary runner. Mirrors DOCS/canary-criteria.md section 2. PROVISIONAL until the baseline run; edit here, not in the code.",
+  "availability_max_pct": 5.0,
+  "latency_p95_max_ms": 45000,
+  "contract_valid_min_pct": 95.0,
+  "within_one_tier_min_pct": 80.0,
+  "severe_disagreement_max_pct": 5.0,
+  "cost_per_request_max_usd": 0.10,
+  "mean_input_tokens_max": 12000,
+  "mean_output_tokens_max": 1500,
+  "min_v2_requests_for_a_verdict": 10,
+  "input_price_per_mtok_usd": 3.0,
+  "output_price_per_mtok_usd": 15.0,
+  "_price_note": "Token prices are ASSUMED. Confirm against Anthropic's pricing and edit."
+}

@@ -1,5 +1,12 @@
 # v1 Handoff: building the deterministic triage Lambda
 
+**Status update: v1 is implemented and deployed.** Jon wrote the engine (`baseline.py`), and
+[`v1/lambda_function.py`](../v1/lambda_function.py) now wraps it exactly as v2's handler wraps the agent. It
+is live as `coen424-triage-v1-agent` and verified (HTTP 200, no version leak, rows stored as `v1`,
+metrics emitted). This document is kept as the **reference for the contract v1 must keep**
+(sections 3 and 4) if the rules change; the "placeholder" wording below describes the state it was
+written in.
+
 For Jon. Everything around v1 is built and live; what is left is the logic inside
 [`v1/lambda_function.py`](../v1/lambda_function.py), which is a placeholder returning a fixed answer.
 Read this top to bottom once, then use sections 3 and 8 as a checklist.

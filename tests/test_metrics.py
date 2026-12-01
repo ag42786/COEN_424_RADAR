@@ -77,9 +77,13 @@ class HandlerRecordingTests(unittest.TestCase):
         self.emit = emit.start()
         self.addCleanup(emit.stop)
         run = patch.object(v2, "triage_domain", return_value=dict(V2_RESULT))
+        # v1 gets a stub engine too, or its handler would run real lookups.
+        run1 = patch.object(v1, "triage_domain", return_value=dict(V2_RESULT, version="v1"))
         store = patch.object(v2.storage, "save_run", return_value="2026-01-01T00:00:00Z#v2")
         self.run, self.store = run.start(), store.start()
+        run1.start()
         self.addCleanup(run.stop)
+        self.addCleanup(run1.stop)
         self.addCleanup(store.stop)
 
     def recorded(self):
