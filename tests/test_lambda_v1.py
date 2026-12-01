@@ -17,6 +17,17 @@ v1 = load_handler("v1")
 v2 = load_handler("v2")
 
 
+def setUpModule():
+    # Handlers print a metrics line per request; keep test output clean.
+    global _emit_patch
+    _emit_patch = patch.object(v2.metrics, "emit")
+    _emit_patch.start()
+
+
+def tearDownModule():
+    _emit_patch.stop()
+
+
 def call(module, event):
     response = module.lambda_handler(event, None)
     return response, json.loads(response["body"])

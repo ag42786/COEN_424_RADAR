@@ -37,13 +37,13 @@ $targets = @{
     v2 = @{
         Function     = "coen424-triage-v2-agent"
         Requirements = "requirements-lambda.txt"
-        SharedFiles  = @("agent.py", "report.py", "storage.py", "secrets_loader.py")
+        SharedFiles  = @("agent.py", "report.py", "storage.py", "secrets_loader.py", "metrics.py")
         SharedDirs   = @("tools")
     }
     v1 = @{
         Function     = "coen424-triage-v1-agent"
         Requirements = "v1/requirements.txt"
-        SharedFiles  = @("storage.py", "secrets_loader.py")
+        SharedFiles  = @("storage.py", "secrets_loader.py", "metrics.py")
         SharedDirs   = @()
     }
 }

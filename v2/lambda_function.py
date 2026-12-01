@@ -12,10 +12,14 @@ import binascii
 import json
 import logging
 import os
+import time
 
+import metrics
 import storage
 
 logger = logging.getLogger(__name__)
+
+VERSION = "v2"  # metrics dimension only - never returned to the client
 
 
 def triage_domain(*args, **kwargs):
@@ -77,12 +81,15 @@ def lambda_handler(event, context):
     if not domain or not brand:
         return _response(400, {"error": "both 'domain' and 'brand' are required"})
 
+    started = time.monotonic()
+
     # quiet=False so the tool trail lands in CloudWatch Logs, which is the only
     # window into what the agent decided once this is running unattended.
     try:
         result = triage_domain(domain, brand, quiet=False)
     except Exception:
         logger.exception("Triage failed")
+        metrics.record_request(VERSION, 500, started)
         return _response(500, {"error": "Analysis failed. Please try again later."})
 
     try:
@@ -91,6 +98,7 @@ def lambda_handler(event, context):
         # The verdict is still valid even if persistence failed - return it,
         # but make the storage failure loud rather than silently dropping it.
         logger.exception("Could not store triage result")
+        metrics.record_request(VERSION, 500, started, result)
         return _response(
             500,
             {
@@ -103,6 +111,7 @@ def lambda_handler(event, context):
         )
 
     verdict = result.get("verdict") or {}
+    metrics.record_request(VERSION, 200, started, result)
     return _response(
         200,
         {

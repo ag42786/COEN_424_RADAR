@@ -27,9 +27,14 @@ import binascii
 import json
 import logging
 import os
+import time
+
+import metrics
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
+
+VERSION = "v1"  # metrics dimension only - never returned to the client
 
 
 def _payload(event) -> dict:
@@ -83,9 +88,15 @@ def lambda_handler(event, context):
     if not domain or not brand:
         return _response(400, {"error": "both 'domain' and 'brand' are required"})
 
+    started = time.monotonic()
+
     # The only way to tell which function served a request, for the POC. It goes
     # to CloudWatch Logs, never into the response.
     logger.info("v1 placeholder served %s vs %s", domain, brand)
+
+    # The real v1 must do the same around its analysis: record the outcome
+    # (500 on failure, 200 on success) and pass the result so tokens are counted.
+    metrics.record_request(VERSION, 200, started)
 
     summary = "Placeholder v1 response: deterministic triage is not implemented yet."
     return _response(

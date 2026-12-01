@@ -12,6 +12,10 @@ lambda_function = load_handler("v2")
 
 class WebHandlerTests(unittest.TestCase):
     def setUp(self):
+        # The handler prints a metrics line per request; keep test output clean.
+        emit_patch = patch.object(lambda_function.metrics, "emit")
+        emit_patch.start()
+        self.addCleanup(emit_patch.stop)
         self.run_patch = patch.object(lambda_function, "triage_domain")
         self.run = self.run_patch.start()
         self.store_patch = patch.object(lambda_function.storage, "save_run", return_value="saved-run")
