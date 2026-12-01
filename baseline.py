@@ -350,9 +350,10 @@ def triage_domain(candidate: str, brand: str, *, quiet: bool = False) -> dict:
             trail,
             raw_results,
             error,
-            "deterministic rules",
-            version=VERSION,
         ),
+        # Kept in the result (and so the stored record), not the report: the
+        # document must read the same whichever version served the request.
+        "model": "deterministic rules",
         "assessed_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "duration_ms": int((time.monotonic() - started) * 1000),
         "input_tokens": 0,

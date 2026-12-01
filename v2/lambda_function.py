@@ -12,21 +12,19 @@ import binascii
 import json
 import logging
 import os
+import time
 
+import metrics
 import storage
 
 logger = logging.getLogger(__name__)
 
+VERSION = "v2"  # metrics dimension only - never returned to the client
+
 
 def triage_domain(*args, **kwargs):
-    version = os.environ.get("TRIAGE_VERSION", "v2").strip().lower()
-    if version == "v1":
-        from baseline import triage_domain as run
-    elif version == "v2":
-        # Python caches the module after the first analysis in each warm instance.
-        from agent import triage_domain as run
-    else:
-        raise ValueError("TRIAGE_VERSION must be either 'v1' or 'v2'")
+    # Python caches the module after the first analysis in each warm instance.
+    from agent import triage_domain as run
     return run(*args, **kwargs)
 
 
@@ -83,12 +81,15 @@ def lambda_handler(event, context):
     if not domain or not brand:
         return _response(400, {"error": "both 'domain' and 'brand' are required"})
 
+    started = time.monotonic()
+
     # quiet=False so the tool trail lands in CloudWatch Logs, which is the only
     # window into what the agent decided once this is running unattended.
     try:
         result = triage_domain(domain, brand, quiet=False)
     except Exception:
         logger.exception("Triage failed")
+        metrics.record_request(VERSION, 500, started)
         return _response(500, {"error": "Analysis failed. Please try again later."})
 
     try:
@@ -97,6 +98,7 @@ def lambda_handler(event, context):
         # The verdict is still valid even if persistence failed - return it,
         # but make the storage failure loud rather than silently dropping it.
         logger.exception("Could not store triage result")
+        metrics.record_request(VERSION, 500, started, result)
         return _response(
             500,
             {
@@ -109,13 +111,16 @@ def lambda_handler(event, context):
         )
 
     verdict = result.get("verdict") or {}
+    metrics.record_request(VERSION, 200, started, result)
     return _response(
         200,
         {
-            "run_id": run_id,
+            # No "version" field, and the "#<version>" suffix is stripped from
+            # run_id: a client must not be able to tell which implementation
+            # (v1 or v2) served the request. Both stay in the DynamoDB record.
+            "run_id": storage.public_run_id(run_id),
             "domain": result["domain"],
             "brand": result["brand"],
-            "version": result["version"],
             "risk_tier": verdict.get("risk_tier"),
             "confidence": verdict.get("confidence"),
             "recommended_action": verdict.get("recommended_action"),

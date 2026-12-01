@@ -23,6 +23,16 @@ def _get_table():
     return _table
 
 
+def public_run_id(run_id: str) -> str:
+    """The run_id as a client should see it: without the "#<version>" suffix.
+
+    The stored key keeps the suffix (it makes a v1/v2 pair sort together), but
+    returning it would tell a client which version answered. Both versions'
+    handlers return this instead of the raw key.
+    """
+    return run_id.partition("#")[0]
+
+
 def build_item(result: dict) -> dict:
     """Shape a triage result into the DynamoDB item."""
     verdict = result.get("verdict") or {}
@@ -32,6 +42,7 @@ def build_item(result: dict) -> dict:
         "domain": result["domain"],
         "run_id": run_id,
         "version": result["version"],
+        "model": result.get("model"),
         "brand": result["brand"],
         "assessed_at": result["assessed_at"],
         # Verdict fields are promoted to top-level attributes so they can be

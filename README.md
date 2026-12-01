@@ -1,6 +1,25 @@
 # COEN_424_RADAR
 Coding in the cloud
 
+## Layout: v1 and v2
+
+Two Lambda functions serve the same `POST /triage` contract; an API Gateway
+canary decides which one answers each request.
+
+| Path | What it is |
+| --- | --- |
+| `v2/lambda_function.py` | v2 (AI agent) handler, deployed as `coen424-triage-v2-agent` |
+| `v1/lambda_function.py` | v1 (deterministic) handler, deployed as `coen424-triage-v1-agent`. **Placeholder** returning a fixed response until the real v1 lands |
+| `agent.py`, `tools/`, `report.py` | v2 agent core and the lookups. At the repo root so `python agent.py` and `test.py` keep working |
+| `storage.py`, `secrets_loader.py` | Shared by both versions |
+| `canary_poc/` | Throwaway API + stub Lambdas used to prove the traffic split |
+
+```powershell
+.\build_lambda.ps1 -Target v1 -Deploy    # build lambda-v1.zip and push it
+.\build_lambda.ps1 -Target v2            # build lambda-v2.zip (no deploy)
+python -m unittest discover -s tests -v  # includes v1/v2 contract checks
+```
+
 ## Triage report webpage
 
 The `web/` folder is a standalone frontend for **Coen424 Triage v2 Agent**.
@@ -8,10 +27,10 @@ It calls the existing Lambda API and renders the full Markdown report.
 
 ## Deterministic v1 triage
 
-The same API can run a deterministic v1 engine selected on the server with the
-Lambda environment variable `TRIAGE_VERSION=v1`. The default is `v2`, so
-existing deployments continue to use the AI agent. No request or frontend
-changes are needed.
+The deterministic v1 engine lives in `baseline.py` and shares the v2 input and
+output contract. It is a separate Lambda (`v1/`) from the AI agent (`v2/`); the
+API Gateway canary splits traffic between them, so no request or frontend
+changes are needed and reports never name the version that produced them.
 
 v1 runs a fixed sequence of existing domain investigation tools and applies
 these rules in order:
