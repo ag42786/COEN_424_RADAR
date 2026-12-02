@@ -31,8 +31,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# Per-version build recipe. Add "tools" to v1's Dirs (and its dependencies to
-# v1/requirements.txt) once the real v1 imports the lookup tools.
+# Per-version build recipe. v1 runs baseline.py, which uses report.py and the
+# lookups in tools/, so its package carries those too.
 $targets = @{
     v2 = @{
         Function     = "coen424-triage-v2-agent"
@@ -43,8 +43,8 @@ $targets = @{
     v1 = @{
         Function     = "coen424-triage-v1-agent"
         Requirements = "v1/requirements.txt"
-        SharedFiles  = @("storage.py", "secrets_loader.py", "metrics.py")
-        SharedDirs   = @()
+        SharedFiles  = @("baseline.py", "report.py", "storage.py", "secrets_loader.py", "metrics.py")
+        SharedDirs   = @("tools")
     }
 }
 $cfg = $targets[$Target]

@@ -1,0 +1,21 @@
+{
+  "brand": "python.org",
+  "fixtures": {
+    "critical": {
+      "api_id": "8yd1dckbv6",
+      "domain": "8yd1dckbv6.execute-api.us-east-1.amazonaws.com"
+    },
+    "high": {
+      "api_id": "bt9jl00wsa",
+      "domain": "bt9jl00wsa.execute-api.us-east-1.amazonaws.com"
+    },
+    "medium": {
+      "api_id": "w79tr7loj7",
+      "domain": "w79tr7loj7.execute-api.us-east-1.amazonaws.com"
+    },
+    "redirect": {
+      "api_id": "r7g5z156h8",
+      "domain": "r7g5z156h8.execute-api.us-east-1.amazonaws.com"
+    }
+  }
+}

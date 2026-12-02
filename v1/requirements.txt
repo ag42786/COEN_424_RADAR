@@ -1,11 +1,7 @@
-# Runtime dependencies for the v1 Lambda package only.
-# The placeholder needs none. boto3 is already in the Lambda runtime.
+# Runtime dependencies for the v1 Lambda package.
 #
-# If v1 reuses tools/, it needs the same packages as v2 (tools import anthropic
-# for the @beta_tool decorator, even though v1 never calls the model):
-#   anthropic==1.6.0
-#   requests>=2.32.0
-#   beautifulsoup4>=4.12.0
-#   dnspython>=2.6.0
-#   cryptography>=42.0.0
-#   python-dotenv>=1.0.0
+# v1 runs baseline.py, which calls the lookups in tools/ directly. tools/ imports
+# anthropic only for the @beta_tool decorator (v1 never calls the model), so the
+# package needs the same dependencies as v2. Pulling them from one file keeps the
+# two from drifting. boto3 is already in the Lambda runtime.
+-r ../requirements-lambda.txt

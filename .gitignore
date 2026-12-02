@@ -12,3 +12,12 @@ lambda-deploy.zip
 lambda-v*.zip
 .test-deps/
 artifacts/
+
+# Load-test logs written by canary/runner.py
+canary/runs/
+
+# Local-only working files, not part of the submission
+DOCS/v1-handoff.md
+DOCS/canary-criteria-slide.pptx
+DOCS/canary-criteria-slide.png
+scripts/make_criteria_slide.py

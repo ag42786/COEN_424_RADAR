@@ -9,7 +9,7 @@ canary decides which one answers each request.
 | Path | What it is |
 | --- | --- |
 | `v2/lambda_function.py` | v2 (AI agent) handler, deployed as `coen424-triage-v2-agent` |
-| `v1/lambda_function.py` | v1 (deterministic) handler, deployed as `coen424-triage-v1-agent`. **Placeholder** returning a fixed response until the real v1 lands |
+| `v1/lambda_function.py` | v1 (deterministic) handler, deployed as `coen424-triage-v1-agent`. HTTP layer around `baseline.py` (fixed lookups and rules, no model) |
 | `agent.py`, `tools/`, `report.py` | v2 agent core and the lookups. At the repo root so `python agent.py` and `test.py` keep working |
 | `storage.py`, `secrets_loader.py` | Shared by both versions |
 | `canary_poc/` | Throwaway API + stub Lambdas used to prove the traffic split |
